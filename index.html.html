@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>💖 مفاجأة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&display=swap" rel="stylesheet">
+<style>
+body {
+    margin:0;
+    font-family: 'Amiri', serif;
+    overflow:hidden;
+    background:black;
+    color:white;
+    text-align:center;
+}
+
+/* الصفحات */
+.page {
+    position:absolute;
+    width:100%;
+    height:100%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    transition: all 0.8s ease;
+}
+
+.hidden {
+    opacity:0;
+    transform: scale(0.9);
+    pointer-events:none;
+}
+
+/* نبض الإيموجي */
+.pulse {
+    font-size:90px;
+    animation:pulse 1s infinite;
+}
+@keyframes pulse {
+    0%{transform:scale(1);}
+    50%{transform:scale(1.3);}
+    100%{transform:scale(1);}
+}
+
+/* قلوب */
+.heart {
+    position:absolute;
+    color:red;
+    animation: float 3s linear;
+}
+@keyframes float {
+    from {transform:translateY(100vh);opacity:1;}
+    to {transform:translateY(-10vh);opacity:0;}
+}
+
+/* زر */
+button {
+    padding:20px 30px;
+    border:none;
+    border-radius:25px;
+    background:pink;
+    font-size:20px;
+    cursor:pointer;
+    transition:0.3s;
+}
+button:hover { transform:scale(1.1); }
+
+/* صفحة 2 */
+#page2 {
+    background:linear-gradient(to right,#ff9a9e,#fecfef);
+}
+
+/* اختيارات */
+.option {
+    background:white;
+    color:black;
+    padding:18px;
+    margin:12px;
+    border-radius:12px;
+    width:240px;
+    cursor:pointer;
+    transition:0.3s;
+    font-size:20px;
+}
+.option:hover { transform:scale(1.05); }
+
+.correct { border:4px solid green; }
+.wrong { border:4px solid red; }
+
+/* اهتزاز */
+.shake {
+    animation:shake 0.5s;
+}
+@keyframes shake {
+    0%{transform:translateX(0);}
+    25%{transform:translateX(-6px);}
+    50%{transform:translateX(6px);}
+    75%{transform:translateX(-6px);}
+    100%{transform:translateX(0);}
+}
+
+/* رسالة */
+#result {
+    margin-top:25px;
+    font-size:24px;
+}
+
+/* تعالي على الشات */
+.chat {
+    margin-top:15px;
+    font-size:26px;
+    animation:blink 1s infinite;
+}
+@keyframes blink {
+    50%{opacity:0;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- موسيقى بدون حقوق -->
+<audio id="bgMusic" loop>
+    <source src="https://assets.mixkit.co/music/preview/mixkit-romantic-piano-543.mp3" type="audio/mpeg">
+</audio>
+
+<!-- أصوات -->
+<audio id="success" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="fail" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<!-- الصفحة 1 -->
+<div class="page" id="page1">
+    <div class="pulse">😍</div>
+</div>
+
+<!-- زر البداية -->
+<div class="page hidden" id="startBtn">
+    <button onclick="goPage2()">لو بتحبيني هتجاوبي صح 💖</button>
+</div>
+
+<!-- الصفحة 2 -->
+<div class="page hidden" id="page2">
+    <div style="font-size:60px;">💍</div>
+    <h2>لو حابه امير يتصالح جاوبي صح بقالنا كام سنة بنحب بعض ؟</h2>
+    <div class="option" onclick="check(this,false)">5 سنين</div>
+    <div class="option" onclick="check(this,false)">6 سنين</div>
+    <div class="option" onclick="check(this,true)">7 سنين</div>
+    <div id="result"></div>
+</div>
+
+<!-- الصفحة 3 بعد الإجابة الصحيحة -->
+<div class="page hidden" id="page3" style="background:linear-gradient(to right,#ffd1dc,#ffb6c1);padding:20px;">
+    <h2 style="font-size:22px;line-height:1.5;">
+    انا اه زعلان بس الزعل مش هيدوم عشان انا بحبك وانتي اغلي الغالين ومش زعلان من الي قولتيه لاني عارف امنيه وعارف انها قالت من غير متفهم ودا الي زعلني زعلني انها بتقول الكلام ومتعرفش ممكن يزعل حبيبها ازاي وقد ايه بس عالعموم انا مش زعلان خلاص وعاوز نكون بخير وننسي الزعل
+    </h2>
+    <button onclick="goPage4()">موافقه يا حبيبي</button>
+    <button onclick="goPage4()">موافقه طبعا</button>
+</div>
+
+<!-- الصفحة 4 فتح واتساب -->
+<div class="page hidden" id="page4" style="background:linear-gradient(to right,#ff9a9e,#fecfef);padding:20px;">
+    <h2 style="font-size:26px;">💌 هيتم فتح الشات على واتساب للتواصل 💌</h2>
+    <button onclick="goChat()">افتح الشات</button>
+</div>
+
+<script>
+// قلوب أول 3 ثواني
+function createHeart() {
+    let heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML="❤️";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(Math.random()*20+20)+"px";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),3000);
+}
+
+let interval=setInterval(createHeart,200);
+
+// بعد 3 ثواني يظهر الزر
+setTimeout(()=>{
+    clearInterval(interval);
+    document.getElementById("startBtn").classList.remove("hidden");
+},3000);
+
+// الانتقال للصفحة الثانية
+function goPage2(){
+    document.getElementById("startBtn").classList.add("hidden");
+    document.getElementById("page2").classList.remove("hidden");
+
+    // تشغيل الموسيقى بعد أول تفاعل
+    const bgMusic = document.getElementById("bgMusic");
+    bgMusic.volume = 0.5;
+    bgMusic.play();
+
+    const success = document.getElementById("success");
+    const fail = document.getElementById("fail");
+    success.volume = 0.7;
+    fail.volume = 0.7;
+}
+
+// التحقق من الإجابة
+function check(el,correct){
+    let options=document.querySelectorAll(".option");
+    options.forEach(o=>o.classList.remove("correct","wrong","shake"));
+
+    // تشغيل صوت التفاعل عند كل ضغطة
+    const clickSound = correct ? document.getElementById("success") : document.getElementById("fail");
+    clickSound.play();
+
+    if(correct){
+        el.classList.add("correct");
+
+        // بعد 1 ثانية ننتقل للصفحة 3
+        setTimeout(()=>{
+            document.getElementById("page2").classList.add("hidden");
+            document.getElementById("page3").classList.remove("hidden");
+
+            // قلوب انفجار عند الانتقال
+            for(let i=0;i<30;i++){
+                setTimeout(createHeart,i*80);
+            }
+        }, 1000);
+
+    } else {
+        el.classList.add("wrong","shake");
+
+        // اهتزاز الهاتف
+        if (navigator.vibrate) { navigator.vibrate(500); }
+
+        document.getElementById("result").innerHTML = "😡 انتي مبتحبنيش !!!";
+    }
+}
+
+// الانتقال للصفحة الرابعة
+function goPage4(){
+    document.getElementById("page3").classList.add("hidden");
+    document.getElementById("page4").classList.remove("hidden");
+}
+
+// فتح واتساب على رقمك مع رسالة
+function goChat(){
+    // الرابط الرسمي مع رسالة "بحبك"
+    window.open("https://wa.me/201029806242?text=بحبك");
+}
+</script>
+
+</body>
+</html>
